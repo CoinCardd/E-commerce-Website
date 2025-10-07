@@ -93,8 +93,17 @@ class controllerProducts {
 
   async editProduct(req, res) {
     try {
-      const { _id, name, price, description, category, attributes, images } =
-        req.body;
+      const {
+        _id,
+        name,
+        price,
+        description,
+        category,
+        attributes,
+        images,
+        stock,
+        priceDiscount,
+      } = req.body;
       const product = await modelProduct.findByIdAndUpdate(_id, {
         name,
         price,
@@ -102,6 +111,8 @@ class controllerProducts {
         category,
         attributes,
         images,
+        stock,
+        priceDiscount,
       });
       if (!product) {
         throw new BadRequestError("Không tìm thấy sản phẩm");
