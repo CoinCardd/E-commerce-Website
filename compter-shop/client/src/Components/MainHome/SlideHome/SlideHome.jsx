@@ -5,6 +5,13 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 
 import { EffectFade, Navigation, Pagination, Autoplay } from 'swiper/modules';
 
+import Banner1 from '../../../assets/images/banner1.jpg';
+import Banner2 from '../../../assets/images/banner2.jpg';
+import Banner3 from '../../../assets/images/banner3.jpg';
+import Banner4 from '../../../assets/images/banner4.jpg';
+import Banner5 from '../../../assets/images/banner5.jpg';
+import Banner6 from '../../../assets/images/banner6.jpg';
+
 const cx = classNames.bind(styles);
 
 function SlideHome() {
@@ -28,24 +35,24 @@ function SlideHome() {
                 className="mySwiper"
             >
                 <SwiperSlide>
-                    <img src="https://macone.vn/wp-content/uploads/2025/02/Banner-Combo-macmini-vs-asus-01fg-scaled.jpg" />
+                    <img id={cx('banner-image')} src={Banner1} />
                 </SwiperSlide>
                 <SwiperSlide>
-                    <img src="https://macone.vn/wp-content/uploads/2025/03/Banner-slideshow-air-801.jpg" />
+                    <img id={cx('banner-image')} src={Banner2} />
                 </SwiperSlide>
                 <SwiperSlide>
-                    <img src="https://macone.vn/wp-content/uploads/2025/03/Banner-slideshow-air-02.jpg" />
+                    <img id={cx('banner-image')} src={Banner3} />
                 </SwiperSlide>
                 <SwiperSlide>
-                    <img src="https://macone.vn/wp-content/uploads/2024/11/464277525_531963139472607_5648188381988869690_n-scaled.jpg" />
-                </SwiperSlide>
-
-                <SwiperSlide>
-                    <img src="https://macone.vn/wp-content/uploads/2024/11/bannemacbookprorm4-01-scaled.jpg" />
+                    <img id={cx('banner-image')} src={Banner4} />
                 </SwiperSlide>
 
                 <SwiperSlide>
-                    <img src="https://macone.vn/wp-content/uploads/2024/11/Banner-slideshowm4-01.jpg" />
+                    <img id={cx('banner-image')} src={Banner5} />
+                </SwiperSlide>
+
+                <SwiperSlide>
+                    <img id={cx('banner-image')} src={Banner6} />
                 </SwiperSlide>
             </Swiper>
         </div>

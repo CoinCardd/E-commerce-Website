@@ -13,7 +13,7 @@ function MainHome() {
                 <SlideHome />
             </div>
             <div className={cx('title')}>
-                <h3>MACONE - Đại lý uỷ quyền chính thức của  (AAR)</h3>
+                <h3>COMPUTERSHOP - Đại lý uỷ quyền chính thức của  (AAR)</h3>
             </div>
             <div>
                 <ProductsHome />

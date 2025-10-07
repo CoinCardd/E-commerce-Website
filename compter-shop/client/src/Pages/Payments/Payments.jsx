@@ -68,7 +68,12 @@ function Payments() {
                                             <h4>{item?.product?.name}</h4>
                                         </div>
                                         <p id={cx('price')}>Số lượng : x{item?.quantity} </p>
-                                        <p id={cx('price')}>{item?.product?.price.toLocaleString()} đ</p>
+                                        <p id={cx('price')}>
+                                            {item?.product?.priceDiscount > 0
+                                                ? item?.product?.priceDiscount.toLocaleString()
+                                                : item?.product?.price.toLocaleString()}
+                                            {''}đ
+                                        </p>
                                     </li>
                                 ))}
                             </ul>

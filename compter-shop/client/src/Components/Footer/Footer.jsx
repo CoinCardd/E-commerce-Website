@@ -45,7 +45,7 @@ function Footer() {
                     </ul>
                 </div>
                 <div className={cx('address')}>
-                    <h4>Hà Nội:</h4>
+                    <h4>Hồ Chí Minh:</h4>
                     <ul>
                         <li>Cơ sở 1: 19Đ Nguyễn Hữu Thọ, Q. 7, Hồ Chí Minh. SĐT: 0869051659</li>
                         <li>Cơ sở 1: 19Đ Nguyễn Hữu Thọ, Q. 7, Hồ Chí Minh. SĐT: 0869051659</li>

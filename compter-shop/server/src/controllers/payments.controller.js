@@ -17,138 +17,145 @@ const {
 
 class PaymentsController {
   async payment(req, res) {
-    const { id } = req.user;
-    const { typePayment } = req.body;
-    if (!typePayment) {
-      throw new BadRequestError("Vui lòng nhập đầy đủ thông tin");
-    }
+    try {
+      const { id } = req.user;
+      const { typePayment } = req.body;
+      if (!typePayment) {
+        throw new BadRequestError("Vui lòng nhập đầy đủ thông tin");
+      }
 
-    const findCart = await modelCart.findOne({ userId: id });
-    if (!findCart) {
-      throw new BadRequestError("Không tìm thấy giỏ hàng");
-    }
-    if (
-      findCart.address === "" ||
-      findCart.phone === "" ||
-      findCart.fullName === ""
-    ) {
-      throw new BadRequestError("Vui lòng nhập đầy đủ thông tin");
-    }
-    if (typePayment === "COD") {
-      const newPayment = new modelPayments({
-        userId: id,
-        products: findCart.product,
-        address: findCart.address,
-        phone: findCart.phone,
-        fullName: findCart.fullName,
-        typePayments: "COD",
-        totalPrice: findCart.totalPrice,
-        statusOrder: "pending",
-      });
-      await newPayment.save();
-      await findCart.deleteOne();
+      const findCart = await modelCart.findOne({ userId: id });
+      if (!findCart) {
+        throw new BadRequestError("Không tìm thấy giỏ hàng");
+      }
+      if (
+        findCart.address === "" ||
+        findCart.phone === "" ||
+        findCart.fullName === ""
+      ) {
+        throw new BadRequestError("Vui lòng nhập đầy đủ thông tin");
+      }
+      if (typePayment === "COD") {
+        const newPayment = new modelPayments({
+          userId: id,
+          products: findCart.product,
+          address: findCart.address,
+          phone: findCart.phone,
+          fullName: findCart.fullName,
+          typePayments: "COD",
+          totalPrice: findCart.totalPrice,
+          statusOrder: "pending",
+        });
+        await newPayment.save();
+        await findCart.deleteOne();
 
-      new OK({
-        message: "Thanh toán thành công",
-        metadata: newPayment._id,
-      }).send(res);
-    }
-    if (typePayment === "MOMO") {
-      var partnerCode = "MOMO";
-      var accessKey = "F8BBA842ECF85";
-      var secretkey = "K951B6PE1waDMi640xX08PD3vg6EkVlz";
-      var requestId = partnerCode + new Date().getTime();
-      var orderId = requestId;
-      var orderInfo = `thanh toan ${findCart._id}`; // nội dung giao dịch thanh toán
-      var redirectUrl = "http://localhost:3000/api/check-payment-momo"; // 8080
-      var ipnUrl = "http://localhost:3000/api/check-payment-momo";
-      var amount = findCart.totalPrice / 100;
-      var requestType = "captureWallet";
-      var extraData = ""; //pass empty value if your merchant does not have stores
+        new OK({
+          message: "Thanh toán thành công",
+          metadata: newPayment._id,
+        }).send(res);
+      }
+      if (typePayment === "MOMO") {
+        var partnerCode = "MOMO";
+        var accessKey = "F8BBA842ECF85";
+        var secretkey = "K951B6PE1waDMi640xX08PD3vg6EkVlz";
+        var requestId = partnerCode + new Date().getTime();
+        var orderId = requestId;
+        var orderInfo = `thanh toan ${findCart._id}`; // nội dung giao dịch thanh toán
+        var redirectUrl = "http://localhost:3000/api/check-payment-momo"; // 8080
+        var ipnUrl = "http://localhost:3000/api/check-payment-momo";
+        var amount = findCart.totalPrice;
+        var requestType = "captureWallet";
+        var extraData = ""; //pass empty value if your merchant does not have stores
 
-      var rawSignature =
-        "accessKey=" +
-        accessKey +
-        "&amount=" +
-        amount +
-        "&extraData=" +
-        extraData +
-        "&ipnUrl=" +
-        ipnUrl +
-        "&orderId=" +
-        orderId +
-        "&orderInfo=" +
-        orderInfo +
-        "&partnerCode=" +
-        partnerCode +
-        "&redirectUrl=" +
-        redirectUrl +
-        "&requestId=" +
-        requestId +
-        "&requestType=" +
-        requestType;
-      //puts raw signature
+        var rawSignature =
+          "accessKey=" +
+          accessKey +
+          "&amount=" +
+          amount +
+          "&extraData=" +
+          extraData +
+          "&ipnUrl=" +
+          ipnUrl +
+          "&orderId=" +
+          orderId +
+          "&orderInfo=" +
+          orderInfo +
+          "&partnerCode=" +
+          partnerCode +
+          "&redirectUrl=" +
+          redirectUrl +
+          "&requestId=" +
+          requestId +
+          "&requestType=" +
+          requestType;
+        //puts raw signature
 
-      //signature
-      var signature = crypto
-        .createHmac("sha256", secretkey)
-        .update(rawSignature)
-        .digest("hex");
+        //signature
+        var signature = crypto
+          .createHmac("sha256", secretkey)
+          .update(rawSignature)
+          .digest("hex");
 
-      //json object send to MoMo endpoint
-      const requestBody = JSON.stringify({
-        partnerCode: partnerCode,
-        accessKey: accessKey,
-        requestId: requestId,
-        amount: amount,
-        orderId: orderId,
-        orderInfo: orderInfo,
-        redirectUrl: redirectUrl,
-        ipnUrl: ipnUrl,
-        extraData: extraData,
-        requestType: requestType,
-        signature: signature,
-        lang: "en",
-      });
+        //json object send to MoMo endpoint
+        const requestBody = JSON.stringify({
+          partnerCode: partnerCode,
+          accessKey: accessKey,
+          requestId: requestId,
+          amount: amount,
+          orderId: orderId,
+          orderInfo: orderInfo,
+          redirectUrl: redirectUrl,
+          ipnUrl: ipnUrl,
+          extraData: extraData,
+          requestType: requestType,
+          signature: signature,
+          lang: "en",
+        });
 
-      const response = await axios.post(
-        "https://test-payment.momo.vn/v2/gateway/api/create",
-        requestBody,
-        {
-          headers: {
-            "Content-Type": "application/json",
-          },
-        }
-      );
-      new OK({ message: "Thanh toán thông báo", metadata: response.data }).send(
-        res
-      );
-    }
-    if (typePayment === "VNPAY") {
-      const vnpay = new VNPay({
-        tmnCode: "DH2F13SW",
-        secureSecret: "NXZM3DWFR0LC4R5VBK85OJZS1UE9KI6F",
-        vnpayHost: "https://sandbox.vnpayment.vn",
-        testMode: true, // tùy chọn
-        hashAlgorithm: "SHA512", // tùy chọn
-        loggerFn: ignoreLogger, // tùy chọn
-      });
-      const tomorrow = new Date();
-      tomorrow.setDate(tomorrow.getDate() + 1);
-      const vnpayResponse = await vnpay.buildPaymentUrl({
-        vnp_Amount: findCart.totalPrice, //
-        vnp_IpAddr: "127.0.0.1", //
-        vnp_TxnRef: findCart._id,
-        vnp_OrderInfo: `${findCart._id}`,
-        vnp_OrderType: ProductCode.Other,
-        vnp_ReturnUrl: `http://localhost:3000/api/check-payment-vnpay`, //
-        vnp_Locale: VnpLocale.VN, // 'vn' hoặc 'en'
-        vnp_CreateDate: dateFormat(new Date()), // tùy chọn, mặc định là hiện tại
-        vnp_ExpireDate: dateFormat(tomorrow), // tùy chọn
-      });
-      new OK({ message: "Thanh toán thông báo", metadata: vnpayResponse }).send(
-        res
-      );
+        const response = await axios.post(
+          "https://test-payment.momo.vn/v2/gateway/api/create",
+          requestBody,
+          {
+            headers: {
+              "Content-Type": "application/json",
+            },
+          }
+        );
+        new OK({
+          message: "Thanh toán thông báo",
+          metadata: response.data,
+        }).send(res);
+      }
+      if (typePayment === "VNPAY") {
+        const vnpay = new VNPay({
+          tmnCode: "DH2F13SW",
+          secureSecret: "NXZM3DWFR0LC4R5VBK85OJZS1UE9KI6F",
+          vnpayHost: "https://sandbox.vnpayment.vn",
+          testMode: true, // tùy chọn
+          hashAlgorithm: "SHA512", // tùy chọn
+          loggerFn: ignoreLogger, // tùy chọn
+        });
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        const vnpayResponse = await vnpay.buildPaymentUrl({
+          vnp_Amount: findCart.totalPrice, //
+          vnp_IpAddr: "127.0.0.1", //
+          vnp_TxnRef: findCart._id,
+          vnp_OrderInfo: `${findCart._id}`,
+          vnp_OrderType: ProductCode.Other,
+          vnp_ReturnUrl: `http://localhost:3000/api/check-payment-vnpay`, //
+          vnp_Locale: VnpLocale.VN, // 'vn' hoặc 'en'
+          vnp_CreateDate: dateFormat(new Date()), // tùy chọn, mặc định là hiện tại
+          vnp_ExpireDate: dateFormat(tomorrow), // tùy chọn
+        });
+        new OK({
+          message: "Thanh toán thông báo",
+          metadata: vnpayResponse,
+        }).send(res);
+      }
+    } catch (error) {
+      console.log(error);
+      throw new BadRequestError("Lỗi khi thanh toán");
     }
   }
 

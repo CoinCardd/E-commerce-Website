@@ -16,7 +16,10 @@ class controllerCart {
     }
     const findCart = await modelCart.findOne({ userId: id });
 
-    const totalPriceProduct = findProduct.price * quantity;
+    const totalPriceProduct =
+      findProduct.priceDiscount > 0
+        ? findProduct.priceDiscount * quantity
+        : findProduct.price * quantity;
 
     if (!findCart) {
       const newCart = await modelCart.create({
@@ -62,6 +65,7 @@ class controllerCart {
     const data = await Promise.all(
       cart.product.map(async (item) => {
         const product = await modelProduct.findById(item.productId);
+
         return {
           ...product._doc,
           quantity: item.quantity,

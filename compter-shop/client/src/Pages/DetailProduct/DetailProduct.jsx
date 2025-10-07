@@ -11,7 +11,7 @@ import { faCheckCircle } from '@fortawesome/free-regular-svg-icons';
 
 import { useEffect, useRef, useState } from 'react';
 import { requestAddToCart, requestGetProductById } from '../../Config/request';
-import { useParams } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 
 import { message } from 'antd';
 
@@ -21,6 +21,8 @@ function DetailProduct() {
     const ref = useRef();
 
     const { id } = useParams();
+
+    const navigate = useNavigate();
 
     const [dataProduct, setDataProduct] = useState({});
 
@@ -46,6 +48,20 @@ function DetailProduct() {
             message.success('Thêm vào giỏ hàng thành công');
         } catch (error) {
             message.error('Thêm vào giỏ hàng thất bại');
+        }
+    };
+
+    const handleBuyNow = async () => {
+        try {
+            const data = {
+                productId: id,
+                quantity: 1,
+            };
+            await requestAddToCart(data);
+            message.success('Mua hàng thành công');
+            navigate('/cart');
+        } catch (error) {
+            message.error('Mua hàng thất bại');
         }
     };
 
@@ -93,7 +109,7 @@ function DetailProduct() {
                             </li>
                             <li>
                                 <FontAwesomeIcon icon={faCheckCircle} />
-                                <span>Sản phẩm chính hãng  mới 100% nguyên seal</span>
+                                <span>Sản phẩm chính hãng mới 100% nguyên seal</span>
                             </li>
                             <li>
                                 <FontAwesomeIcon icon={faCheckCircle} />
@@ -110,7 +126,7 @@ function DetailProduct() {
                         </ul>
 
                         <div className={cx('button-group')}>
-                            <button>Mua ngay</button>
+                            <button onClick={handleBuyNow}>Mua ngay</button>
                             <button onClick={handleAddToCart}>Thêm vào giỏ hàng</button>
                         </div>
 
